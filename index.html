@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>OCEAN Personality Survey</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+  html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  background: #f6f9fb;
+}
+
+body {
+  height: 100vh;
+  min-height: 100vh;
+  width: 100vw;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  width: 100vw;
+  height: 100vh;
+  min-height: 100vh;
+  min-width: 100vw;
+  background: #fff;
+  padding: 32px 10vw 16px 10vw;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  font-size: 1.9em;
+}
+
+.field, .question {
+  margin-bottom: 20px;
+}
+
+input[type="text"], input[type="number"], select {
+  width: 100%;
+  padding: 8px 11px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  margin-top: 5px;
+  margin-bottom: 8px;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+label {
+  font-size: 1em;
+}
+
+.step-btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+button {
+  padding: 12px 0;
+  font-size: 17px;
+  border: none;
+  border-radius: 8px;
+  background: #2196f3;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s;
+  width: 100%;
+  margin-top: 14px;
+}
+button[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+button:hover:not([disabled]) {
+  background: #176cb8;
+}
+
+#message {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 18px;
+  color: #28a745;
+}
+
+/* Image selection step - Responsive Card Grid */
+.image-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  margin-top: 12px;
+  margin-bottom: 16px;
+}
+
+.img-block {
+  background: #f7fafc;
+  border-radius: 16px;
+  box-shadow: 0 3px 18px #d7e3ee7e;
+  padding: 18px 10px 10px 10px;
+  transition: box-shadow 0.2s, border-color 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.img-block.selected {
+  box-shadow: 0 0 16px #2196f3b7, 0 4px 18px #b3d1ff2e;
+  border: 2px solid #2196f3;
+}
+
+.image-choices img {
+  width: 200px;
+  height: 200px;
+  border-radius: 12px;
+  object-fit: cover;
+  cursor: pointer;
+  margin-bottom: 9px;
+  box-shadow: 0 2px 6px #c9d8e7ab;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background: #eaeaea;
+  max-width: 100%;
+}
+
+.label {
+  display: block;
+  margin-top: 7px;
+  font-size: 16px;
+  color: #444;
+  font-weight: 500;
+}
+
+.img-like-btns {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+  gap: 8px;
+}
+
+.img-like-btn {
+  background: #eee;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 4px 12px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: background 0.2s;
+}
+
+.img-like-btn.selected {
+  background: #4caf50;
+  color: #fff;
+  border-color: #2196f3;
+}
+
+/* --- Responsive image grid --- */
+@media (max-width: 1200px) {
+  .container {
+    padding: 24px 4vw 12px 4vw;
+  }
+  .image-choices img {
+    width: 160px;
+    height: 160px;
+  }
+}
+
+@media (max-width: 900px) {
+  .image-choices {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+  }
+  .image-choices img {
+    width: 140px;
+    height: 140px;
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 12px 1vw 10px 1vw;
+  }
+  .image-choices {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .image-choices img {
+    width: 88vw;
+    max-width: 340px;
+    min-width: 140px;
+    height: 48vw;
+    min-height: 120px;
+    max-height: 240px;
+  }
+  .img-block {
+    padding: 14px 4vw 10px 4vw;
+  }
+}
+
+/* On super-small screens, allow card scrolling if needed */
+@media (max-width: 370px) {
+  .image-choices img {
+    width: 96vw;
+    height: 52vw;
+  }
+}
+
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2>OCEAN Personality Survey</h2>
+  <form id="surveyForm">
+    <!-- Step 1 -->
+    <div id="step1">
+      <div class="field"><label>Name:</label><input type="text" name="name" required></div>
+      <div class="field"><label>Age:</label><input type="number" name="age" min="10" max="99" required></div>
+      <div class="field"><label>Profession:</label><input type="text" name="profession" required></div>
+      <div class="field"><label>Living Area:</label><input type="text" name="living_area" required></div>
+      <div class="field">
+        <label>Gender:</label>
+        <select name="gender" id="genderSelect" required>
+          <option value="">Select...</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+      </div>
+      <!-- OCEAN Questions -->
+      <div class="question"><label>1. I am open to new experiences. (Openness)</label><br>
+        <input type="radio" name="q1" value="Strongly Agree" required> Strongly Agree
+        <input type="radio" name="q1" value="Agree"> Agree
+        <input type="radio" name="q1" value="Neutral"> Neutral
+        <input type="radio" name="q1" value="Disagree"> Disagree
+        <input type="radio" name="q1" value="Strongly Disagree"> Strongly Disagree
+      </div>
+      <div class="question"><label>2. I am organized and detail-oriented. (Conscientiousness)</label><br>
+        <input type="radio" name="q2" value="Strongly Agree" required> Strongly Agree
+        <input type="radio" name="q2" value="Agree"> Agree
+        <input type="radio" name="q2" value="Neutral"> Neutral
+        <input type="radio" name="q2" value="Disagree"> Disagree
+        <input type="radio" name="q2" value="Strongly Disagree"> Strongly Disagree
+      </div>
+      <div class="question"><label>3. I enjoy social gatherings. (Extraversion)</label><br>
+        <input type="radio" name="q3" value="Strongly Agree" required> Strongly Agree
+        <input type="radio" name="q3" value="Agree"> Agree
+        <input type="radio" name="q3" value="Neutral"> Neutral
+        <input type="radio" name="q3" value="Disagree"> Disagree
+        <input type="radio" name="q3" value="Strongly Disagree"> Strongly Disagree
+      </div>
+      <div class="question"><label>4. I am considerate and kind to almost everyone. (Agreeableness)</label><br>
+        <input type="radio" name="q4" value="Strongly Agree" required> Strongly Agree
+        <input type="radio" name="q4" value="Agree"> Agree
+        <input type="radio" name="q4" value="Neutral"> Neutral
+        <input type="radio" name="q4" value="Disagree"> Disagree
+        <input type="radio" name="q4" value="Strongly Disagree"> Strongly Disagree
+      </div>
+      <div class="question"><label>5. I get stressed out easily. (Neuroticism)</label><br>
+        <input type="radio" name="q5" value="Strongly Agree" required> Strongly Agree
+        <input type="radio" name="q5" value="Agree"> Agree
+        <input type="radio" name="q5" value="Neutral"> Neutral
+        <input type="radio" name="q5" value="Disagree"> Disagree
+        <input type="radio" name="q5" value="Strongly Disagree"> Strongly Disagree
+      </div>
+      <button type="button" id="nextStepBtn">Next</button>
+    </div>
+    <!-- Step 2 -->
+    <div id="step2" style="display:none;">
+      <div class="question">
+        <label>Choose the images that best match your mood (multiple allowed):</label>
+        <div class="image-choices" id="imageChoices"></div>
+      </div>
+      <div class="step-btns">
+        <button type="button" id="prevStepBtn" style="width:48%;">Back</button>
+        <button type="submit" id="submitBtn" style="width:48%;">Submit</button>
+      </div>
+    </div>
+  </form>
+  <div id="message"></div>
+</div>
+
+<script>
+// Images
+const maleImages = [
+  {id: 1, src: 'https://fabrilife.com/products/628a4baf58d81-square.jpg?v=20', label: "T-Shirt"},
+  {id: 2, src: 'https://www.gentlepark.com/sbp-admin/upload/e42ee91a4.jpg', label: "Formal Shirt"},
+  {id: 3, src: 'https://mcprod.aarong.com/media/catalog/product/0/0/0010000077236.jpg?optimize=high', label: "Panjabi"},
+  {id: 4, src: 'https://www.gentlepark.com/sbp-admin/upload/a5191d5c3.jpg', label: "Polo T-Shirt"},
+  {id: 5, src: 'https://www.gentlepark.com/sbp-admin/upload/d85eec364.jpg', label: "Polo T-Shirt"}
+];
+const femaleImages = [
+  {id: 6, src: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=300&q=80', label: "Sharee"},
+  {id: 7, src: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=300&q=80', label: "Salwar Kameez"},
+  {id: 8, src: 'https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=crop&w=300&q=80', label: "Kurti"},
+  {id: 9, src: 'https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=crop&w=300&q=80', label: "Formal Dress"},
+  {id: 10, src: 'https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=crop&w=300&q=80', label: "Hijab"}
+];
+let selectedImages = {};
+
+function showStep(stepNum) {
+  document.getElementById('step1').style.display = stepNum === 1 ? 'block' : 'none';
+  document.getElementById('step2').style.display = stepNum === 2 ? 'block' : 'none';
+}
+
+function loadImages(gender) {
+  const images = gender === 'Male' ? maleImages : (gender === 'Female' ? femaleImages : []);
+  const imageChoicesDiv = document.getElementById('imageChoices');
+  imageChoicesDiv.innerHTML = '';
+  selectedImages = {};
+
+  images.forEach(imgObj => {
+    const block = document.createElement('div');
+    block.className = 'img-block';
+
+    const img = document.createElement('img');
+    img.src = imgObj.src;
+    img.alt = imgObj.label;
+    img.setAttribute('data-id', imgObj.id);
+
+    img.onclick = function() {
+      block.classList.toggle('selected');
+      if (!block.classList.contains('selected')) {
+        delete selectedImages[imgObj.id];
+        block.querySelectorAll('.img-like-btn').forEach(btn => btn.classList.remove('selected'));
+      } else {
+        selectedImages[imgObj.id] = "";
+      }
+    };
+
+    const label = document.createElement('span');
+    label.className = 'label';
+    label.textContent = imgObj.label;
+
+    const likeDiv = document.createElement('div');
+    likeDiv.className = 'img-like-btns';
+    ['Like', 'Neutral', 'Dislike'].forEach(val => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'img-like-btn';
+      btn.textContent = val;
+      btn.onclick = function(e) {
+        e.stopPropagation();
+        block.classList.add('selected');
+        selectedImages[imgObj.id] = val;
+        likeDiv.querySelectorAll('.img-like-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+      };
+      likeDiv.appendChild(btn);
+    });
+
+    block.appendChild(img);
+    block.appendChild(label);
+    block.appendChild(likeDiv);
+    imageChoicesDiv.appendChild(block);
+  });
+}
+
+// Navigation
+document.getElementById('nextStepBtn').onclick = function() {
+  // Validate Step 1 (native browser validation)
+  const form = document.getElementById('surveyForm');
+  Array.from(form.querySelectorAll('[name]')).forEach(el => el.removeAttribute('disabled'));
+  if (!form.checkValidity()) {
+    form.reportValidity();
+    return;
+  }
+  const gender = document.getElementById('genderSelect').value;
+  if (gender !== "Male" && gender !== "Female") {
+    alert("Please select a gender to continue.");
+    return;
+  }
+  loadImages(gender);
+  showStep(2);
+  Array.from(document.querySelectorAll('#step1 [name]')).forEach(el => el.setAttribute('disabled', 'disabled'));
+};
+document.getElementById('prevStepBtn').onclick = function() {
+  showStep(1);
+  Array.from(document.querySelectorAll('#step1 [name]')).forEach(el => el.removeAttribute('disabled'));
+};
+
+function getNextId() {
+  let id = localStorage.getItem('survey_auto_id');
+  id = id ? parseInt(id) + 1 : 1;
+  localStorage.setItem('survey_auto_id', id);
+  return id;
+}
+
+function getImageDataValue() {
+  return JSON.stringify(Object.entries(selectedImages).map(([id, like]) => ({id, like})));
+}
+
+// --- Real-time activity tracking + Device Detection ---
+let realtimeBuffer = [];
+
+// Device & touch detection function
+function detectDeviceType() {
+  let ua = navigator.userAgent || navigator.vendor || window.opera;
+  let isTouch = (('ontouchstart' in window) || (navigator.maxTouchPoints > 0));
+  let isMobile = /android|iphone|ipad|mobile|ipod|opera mini|iemobile|blackberry|webos/i.test(ua);
+  let deviceType = "Desktop";
+  if (isMobile) deviceType = "Mobile";
+  else if (isTouch) deviceType = "Tablet";
+  return {
+    userAgent: ua,
+    isMobile,
+    isTouch,
+    deviceType
+  };
+}
+
+// Add device info as first event
+(function(){
+  const deviceInfo = detectDeviceType();
+  realtimeBuffer.push({
+    Type: 'device_info',
+    DeviceType: deviceInfo.deviceType,
+    IsTouch: deviceInfo.isTouch,
+    IsMobile: deviceInfo.isMobile,
+    UserAgent: deviceInfo.userAgent,
+    Time: Date.now()
+  });
+})();
+
+// Mouse events
+document.addEventListener('mousemove', function(e) {
+  realtimeBuffer.push({Type: 'mousemove', X: e.clientX, Y: e.clientY, Key: null, Target: null, ScrollY: null, Time: Date.now()});
+});
+document.addEventListener('click', function(e) {
+  realtimeBuffer.push({Type: 'click', X: e.clientX, Y: e.clientY, Key: null, Target: e.target.tagName, ScrollY: null, Time: Date.now()});
+});
+// Scroll
+window.addEventListener('scroll', function() {
+  realtimeBuffer.push({Type: 'scroll', X: null, Y: null, Key: null, Target: null, ScrollY: window.scrollY, Time: Date.now()});
+});
+// Keyboard
+document.addEventListener('keydown', function(e) {
+  realtimeBuffer.push({Type: 'keydown', X: null, Y: null, Key: e.key, Target: null, ScrollY: null, Time: Date.now()});
+});
+// Touch events (for phone/tablet)
+document.addEventListener('touchstart', function(e) {
+  for (let i = 0; i < e.touches.length; i++) {
+    let t = e.touches[i];
+    realtimeBuffer.push({
+      Type: 'touchstart',
+      X: t.clientX || null,
+      Y: t.clientY || null,
+      Key: null,
+      Target: e.target.tagName,
+      ScrollY: window.scrollY,
+      Time: Date.now()
+    });
+  }
+});
+document.addEventListener('touchmove', function(e) {
+  for (let i = 0; i < e.touches.length; i++) {
+    let t = e.touches[i];
+    realtimeBuffer.push({
+      Type: 'touchmove',
+      X: t.clientX || null,
+      Y: t.clientY || null,
+      Key: null,
+      Target: e.target.tagName,
+      ScrollY: window.scrollY,
+      Time: Date.now()
+    });
+  }
+});
+document.addEventListener('touchend', function(e) {
+  // Note: e.touches is empty on touchend, use changedTouches
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    let t = e.changedTouches[i];
+    realtimeBuffer.push({
+      Type: 'touchend',
+      X: t.clientX || null,
+      Y: t.clientY || null,
+      Key: null,
+      Target: e.target.tagName,
+      ScrollY: window.scrollY,
+      Time: Date.now()
+    });
+  }
+});
+
+// --- Form submission (Step 2) ---
+document.getElementById('surveyForm').onsubmit = function(e) {
+  e.preventDefault();
+  // Validate image selection
+  if (Object.keys(selectedImages).length === 0) {
+    alert("Please select at least one image and assign a like status.");
+    return false;
+  }
+  for (let k of Object.keys(selectedImages)) {
+    if (!selectedImages[k]) {
+      alert("Please assign a like/neutral/dislike for each selected image.");
+      return false;
+    }
+  }
+  // Get values from disabled fields (step 1)
+  function getField(name) {
+    let f = document.querySelector('[name="'+name+'"]');
+    if (!f) return '';
+    if (f.type === "radio") {
+      let ch = document.querySelector('[name="'+name+'"]:checked');
+      return ch ? ch.value : '';
+    }
+    return f.value;
+  }
+  const payload = {
+    ID: getNextId(),
+    Name: getField('name'),
+    Age: parseInt(getField('age'), 10),
+    Profession: getField('profession'),
+    LivingArea: getField('living_area'),
+    Gender: getField('gender'),
+    Openness: getField('q1'),
+    Conscientiousness: getField('q2'),
+    Extraversion: getField('q3'),
+    Agreeableness: getField('q4'),
+    Neuroticism: getField('q5'),
+    SelectedImages: getImageDataValue(),
+    ActivityEvents: realtimeBuffer
+  };
+
+  fetch('https://localhost:7135/api/Survey/submit', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      document.getElementById('message').textContent = "Thank you! Your response is saved.";
+      document.getElementById('surveyForm').reset();
+      selectedImages = {};
+      realtimeBuffer = [];
+      showStep(1);
+      Array.from(document.querySelectorAll('#step1 [name]')).forEach(el => el.removeAttribute('disabled'));
+      document.getElementById('imageChoices').innerHTML = '';
+      // Device info again for new session
+      const deviceInfo = detectDeviceType();
+      realtimeBuffer.push({
+        Type: 'device_info',
+        DeviceType: deviceInfo.deviceType,
+        IsTouch: deviceInfo.isTouch,
+        IsMobile: deviceInfo.isMobile,
+        UserAgent: deviceInfo.userAgent,
+        Time: Date.now()
+      });
+    } else {
+      alert("Failed to save: " + (data.message || ""));
+    }
+  })
+  .catch(err => {
+    alert("Error saving data. Try again.");
+    console.error(err);
+  });
+};
+
+// Start with step 1
+showStep(1);
+</script>
+
+</body>
+</html>
